@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Robot 3D Model in A-Frame AR</title>
+
+    <!-- A-Frame -->
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+
+    <!-- Extras -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+
+    <!-- WebXR hit-test component -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-hit-test-component/dist/aframe-hit-test-component.min.js"></script>
+  </head>
+
+  <body>
+    <a-scene
+      vr-mode-ui="enabled: false"
+      embedded
+      renderer="logarithmicDepthBuffer: true;"
+      webxr="requiredFeatures: hit-test; optionalFeatures: dom-overlay;"
+    >
+
+      <!-- Preload model -->
+      <a-assets>
+        <a-asset-item id="spidermanModel" src="robotic_operating_buddy_r.o.b.photogrammetry.glb"></a-asset-item>
+      </a-assets>
+
+      <!-- Reticle (for surface detection) -->
+      <a-entity
+        id="reticle"
+        geometry="primitive: ring; radiusInner: 0.05; radiusOuter: 0.07"
+        material="color: green; shader: flat"
+        rotation="-90 0 0"
+        visible="false"
+        hit-test
+      ></a-entity>
+
+      <!-- Spiderman model (initially hidden) -->
+      <a-entity 
+        id="spiderman" 
+        gltf-model="#spidermanModel" 
+        scale="0.5 0.5 0.5"
+        visible="false"
+        animation="property: position; to: 0 1 -2; dur: 5000; loop: true; dir: alternate; easing: linear"
+        animation__rotate="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear">
+      </a-entity>
+
+      <!-- Camera -->
+      <a-entity camera></a-entity>
+
+      <!-- Lighting -->
+      <a-entity light="type: directional; intensity: 1" position="0 5 5"></a-entity>
+      <a-entity light="type: ambient; intensity: 0.5"></a-entity>
+
+    </a-scene>
+
+    <script>
+      const scene = document.querySelector('a-scene');
+      const reticle = document.querySelector('#reticle');
+      const model = document.querySelector('#spiderman');
+
+      // Show reticle when surface detected
+      reticle.addEventListener('hitstart', () => {
+        reticle.setAttribute('visible', true);
+      });
+
+      reticle.addEventListener('hitend', () => {
+        reticle.setAttribute('visible', false);
+      });
+
+      // Tap to place model
+      scene.addEventListener('click', () => {
+        if (reticle.getAttribute('visible')) {
+          const position = reticle.getAttribute('position');
+          model.setAttribute('position', position);
+          model.setAttribute('visible', true);
+        }
+      });
+    </script>
+
+  </body>
+</html>
